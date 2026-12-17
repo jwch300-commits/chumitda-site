@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "kr.chumitda.app",
+    "sha256_cert_fingerprints": [
+      "09:B2:D2:98:B7:A6:EF:B7:B8:A3:EF:2D:1F:FE:24:95:DF:F7:A5:AE:2A:20:31:29:3C:BE:7A:7C:85:AB:51:6C"
+    ]
+  }
+}]

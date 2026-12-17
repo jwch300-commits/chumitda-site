@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>춤잇다 크루 초대</title>
+<meta property="og:title" content="춤잇다 크루 초대">
+<meta property="og:description" content="링크를 눌러 크루를 보고 가입 신청하세요.">
+<link rel="stylesheet" href="../style.css">
+<style>
+  body{background:#faf6ed}
+  .card{max-width:440px;margin:40px auto;background:#fff;border-radius:18px;padding:28px 24px;box-shadow:0 2px 12px rgba(0,0,0,.06);text-align:center}
+  .badge{display:inline-block;width:64px;height:64px;border-radius:50%;background:#b23a48;color:#fff;font-size:30px;font-weight:700;line-height:64px}
+  h1{font-size:22px;margin:14px 0 6px}
+  .meta{color:#888;font-size:13px}
+  .intro{color:#444;font-size:15px;line-height:1.6;margin:16px 0;white-space:pre-line;text-align:left}
+  .btn{display:block;margin:10px 0;padding:14px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none}
+  .open{background:#b23a48;color:#fff}
+  .store{background:#111;color:#fff}
+  .note{color:#888;font-size:12px;line-height:1.6;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="badge" id="b">춤</div>
+  <h1 id="n">춤잇다 크루 초대</h1>
+  <div class="meta" id="m"></div>
+  <div class="intro" id="i"></div>
+  <a class="btn open" id="open" href="#">춤잇다 앱에서 크루 열기</a>
+  <a class="btn store" href="https://play.google.com/store/apps/details?id=kr.chumitda.app">앱이 없으면 · Google Play에서 설치</a>
+  <div class="note" id="note">앱을 설치한 뒤 이 링크를 다시 누르면 크루 화면이 바로 열립니다.<br>앱 → 크루 화면에서 <b>크루원으로 가입 신청</b>을 눌러 주세요.</div>
+</div>
+<script>
+(function () {
+  var id = new URLSearchParams(location.search).get('id') || '';
+  var ok = /^[0-9a-fA-F-]{36}$/.test(id);
+  var play = 'https://play.google.com/store/apps/details?id=kr.chumitda.app';
+  var ua = navigator.userAgent;
+  var android = /Android/i.test(ua);
+  var appUrl = 'kr.chumitda.app://crew/' + id;
+  var intentUrl = 'intent://crew/' + id + '#Intent;scheme=kr.chumitda.app;package=kr.chumitda.app;S.browser_fallback_url=' + encodeURIComponent(play) + ';end';
+  var a = document.getElementById('open');
+  if (!ok) { document.getElementById('n').textContent = '초대 링크가 올바르지 않습니다'; a.style.display = 'none'; return; }
+  if (!android) {
+    a.style.display = 'none';
+    document.getElementById('note').innerHTML = '춤잇다는 현재 안드로이드 앱으로 제공됩니다.<br>안드로이드 휴대폰에서 이 링크를 열어 주세요.';
+  } else {
+    a.href = /KAKAOTALK|NAVER|Line|FBAN|Instagram/i.test(ua) ? appUrl : intentUrl;
+    if (/KAKAOTALK|NAVER|Line|FBAN|Instagram/i.test(ua)) a.onclick = function () { location.href = appUrl; setTimeout(function () { location.href = intentUrl; }, 1200); return false; };
+  }
+  var key = 'sb_publishable_wLb2-ORts1cvpAJ2bchMzQ_Pyls9zxF';
+  fetch('https://sjcbtnatyqaisrhtpkso.supabase.co/rest/v1/crews?select=name,genre,region,intro,member_count&id=eq.' + id,
+        { headers: { apikey: key, Authorization: 'Bearer ' + key } })
+    .then(function (r) { return r.json(); })
+    .then(function (rows) {
+      var c = rows && rows[0]; if (!c) return;
+      document.title = "'" + c.name + "' 크루 초대 · 춤잇다";
+      document.getElementById('b').textContent = (c.name || '춤').charAt(0);
+      document.getElementById('n').textContent = "'" + c.name + "' 크루에 초대합니다";
+      document.getElementById('m').textContent = [c.genre, c.region, '크루원 ' + (c.member_count || 0) + '명'].filter(Boolean).join(' · ');
+      document.getElementById('i').textContent = (c.intro || '').slice(0, 300);
+    }).catch(function () {});
+})();
+</script>
+</body>
+</html>
